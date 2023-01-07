@@ -1,7 +1,8 @@
 <div id="Main" align="center">
     <h1>Introduction</h1>
     <p>
-        Welcome to the InstanceX Github Wiki! InstanceX is a Roblox Lua module/library that extends the standard instance operations, providing a set of utility functions for working with instances in Roblox.
+        Welcome to the InstanceX Github Wiki!<br/>
+        InstanceX is a Roblox Lua module/library that extends the standard instance operations, providing a set of utility functions for working with instances in Roblox.
     </p>
     <p>
         With InstanceX, you can easily manipulate, traverse, and interact with instances in your Roblox game.
