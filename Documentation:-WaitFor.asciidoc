@@ -1,0 +1,170 @@
+:icons: font
+
+== Functions:
+
+=== WaitForChildWhichIsA
+
+*Summary:* This function waits until a child of the given ancestor object is found which is of the specified class name using `IsA` instance method. If the child is not found within the specified timeout duration (in seconds), the function will return `nil`.
+
+*Syntax:* `WaitForChildWhichIsA(Ancestor: Instance, ClassName: string, TimeOut: number?) -> (Instance?)`
+
+.*Parameters:*
+- `Ancestor`: An Instance object representing the ancestor to search for the child within.
+- `ClassName`: A string representing the class name of the child to search for.
+- `TimeOut` (Optional): The maximum amount of time to wait for the child to be added, in seconds. If not specified, the function will wait indefinitely.
+
+.*Retruns:*
+- `Instance`: An Instance object representing the found child, or `nil` if the child was not found within the specified timeout duration.
+
+.*Code Example:*
+```lua
+local FoundChild = Wait.WaitForChildWhichIsA(game.Workspace, "Model", 5) -- Waits for 5 seconds for a child of game.Workspace which is a Model
+
+if FoundChild then
+  print("Found child:", FoundChild:GetFullName())
+else
+  print("Child not found within 5 seconds")
+end
+```
+
+++++
+<br/>
+++++
+
+=== WaitForChildOfClass
+
+*Summary:* This function waits for a child of a specific class name to be added to an ancestor instance. If the child is already present, the function returns immediately. Otherwise, it waits until the child is added or until the specified timeout is reached.
+
+*Syntax:* `WaitForChildOfClass(Ancestor: Instance, ClassName: string, TimeOut: number?) -> (Instance?)`
+
+.*Parameters:*
+- `Ancestor`: An Instance object representing the ancestor to search for the child within.
+- `ClassName`: The string name of the class of the child to search for.
+- `TimeOut` (Optional): The maximum amount of time to wait for the child to be added, in seconds. If not specified, the function will wait indefinitely.
+
+.*Retruns:*
+- `Instance`: The child instance of the specified class that was added, if it was found within the specified timeout. `nil` if the child was not found within the specified timeout.
+
+.*Code Example:*
+```lua
+local Player = game.Players.LocalPlayer
+local Folder = Wait.WaitForChildOfClass(Player, "Folder", 5)
+
+if Folder then
+  print("Folder found!")
+else
+  print("Folder not found within 5 seconds.")
+end
+```
+
+++++
+<br/>
+++++
+
+=== WaitForChildren
+
+*Summary:* This function waits for the specified children of the given ancestor instance to be available and returns them as an array. +
+
+If all the children are not found within the given time limit, the function will return an empty array and a boolean value indicating if the wait timed out. +
+
+Also, if the timeout has been reached whithout getting all children, the found ones will still be returned in the returned array.
+
+*Syntax:* `WaitForChildren(Ancestor: Instance, ChildrenNames: {string}, TimeOut: number?, SingleInstanceTimout: number?) -> {Instance}`
+
+.*Parameters:*
+- `Ancestor`: The ancestor instance whose children to wait for.
+- `ChildrenNames`: An array of strings representing the names of the children to wait for.
+- `TimeOut` (Optional): A number representing the maximum time to wait for all children to be available. If not provided, the default value is 9e9 (infinity).
+- `SingleInstanceTimout` (Optional): A number representing the maximum time to wait for each individual child to be available. If not provided, the default value is `nil` (infinity).
+
+.*Retruns:*
+- `table`: An array of the children that were found.
+- `boolean`: A boolean value indicating if the function has timed out or not.
+
+.*Code Example:*
+```lua
+local Ancestor = game.Workspace
+local ChildrenNames = {"Part-1", "Part-2"}
+local TimeOut = 5
+local SingleInstanceTimout = 2
+local Children, TimedOut = Wait.WaitForChildren(Ancestor, ChildrenNames, TimeOut, SingleInstanceTimout)
+
+if TimedOut then
+	print("Function has timed out")
+else
+	print("Found children:")
+	for _, Child in ipairs(Children) do
+		print(Child:GetFullName())
+	end
+end
+```
+
+++++
+<br/>
+++++
+
+=== WaitForHierarchy
+
+*Summary:* Gets the children of an ancestor instance that are of a specific class using the `ClassName` instance property.
+
+*Syntax:* `WaitForHierarchy(Ancestor: Instance, HierarchyTable: table, TimeOut: number?, SingleInstanceTimout: number?) -> (table, boolean)`
+
+.*Parameters:*
+- `Ancestor`: The instance that is the root of the hierarchy tree.
+- `HierarchyTable`: A table that represents the hierarchy of children to wait for. +
+The keys of the table can either be a number (for a child with a specific name) or a string (for a child that is an ancestor of more children in the hierarchy). +
+The values of the table can either be a string (for a child with a specific name) or another table (for a child that is an ancestor of more children in the hierarchy).
+- `TimeOut` (Optional): A number that specifies the maximum amount of time the function should wait before timing out. The default value is `9e9`.
+- `SingleInstanceTimout` (Optional): A number that specifies the maximum amount of time the function should wait for each child before timing out. The default value is `nil` (infinity).
+
+.*Retruns:*
+- `table`: A table of instances that have been found. +
+The keys of the table are either the instance or a number, and the values are either instances or tables. If a key is a number, it indicates that the value is an instance. +
+If the key is an instance, it indicates that the value is a table of children of this instance.
+- `boolean`: A boolean value indicating if the function has timed out or not while trying to build the instance table.
+
+.*Code Example:*
+```lua
+local TreeTable = {
+	"Part1",
+	"Part2",
+	"Part3",
+	Part4 = {
+		"Part5",
+		"Part6",
+		Part7 = {
+			"Part8",
+			"Part9",
+		},
+	},
+	Part10 = {
+		"Part11",
+		"Part12",
+	},
+}
+
+local Root = workspace.Folder
+local Tree, TimedOut = Wait.WaitForHierarchy(Root, TreeTable, 60, 8)
+
+print(TimedOut, Tree)
+
+--[[ Example Output: 
+false {
+        [1] = Part1,
+        [2] = Part2,
+        [3] = Part3,
+        [Instance(1ED5D3417B8)] =  {
+           [1] = Part11,
+           [2] = Part12
+        },
+        [Instance(1ED5D341878)] =  {
+           [1] = Part5,
+           [2] = Part6,
+           [Instance(1ED5D341818)] =  {
+              [1] = Part8,
+              [2] = Part9
+           }
+        }
+     }
+]]
+```
