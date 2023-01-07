@@ -1,0 +1,331 @@
+:icons: font
+
+== Functions:
+
+=== SetAttributes
+
+*Summary:* Sets the attributes of an instance with the given key-value pairs in the `Attributes` table.
+
+*Syntax:* `SetAttributes(Object: Instance, Attributes: {[string]: any}) -> ()`
+
+.*Parameters:*
+- `Object`: The instance whose attributes are to be set.
+- `Attributes`: A table containing the key-value pairs of attributes to be set.
+
+.*Retruns:*
+- `Void`: This function does not return anything.
+
+.*Code Example:*
+```lua
+local Player = game.Players.LocalPlayer
+Attributes.SetAttributes(Player, {
+    Health = 100,
+    Armor = 50,
+    Experience = 1000,
+    Level = 10
+})
+```
+
+++++
+<br/>
+++++
+
+=== UpdateAttribute
+
+*Summary:* Updates the value of an attribute of a given object by calling a callback function with the current attribute value and setting the returned value as the new attribute value.
+
+*Syntax:* `UpdateAttribute(Object: Instance, Attribute: string, Callback: (any) -> any) -> ()`
+
+.*Parameters:*
+- `Object`: The object whose attribute will be updated.
+- `Attribute`: The name of the attribute to be updated.
+- `Callback`: A function that takes the current attribute value as input and returns the new attribute value.
+
+.*Retruns:*
+- `Void`: This function does not return anything.
+
+.*Code Example:*
+```lua
+local Object = Instance.new("Part")
+Object:SetAttribute("AttributeName", "OldValue")
+
+Attributes.UpdateAttribute(Object, "AttributeName", function(CurrentValue)
+    if CurrentValue == "OldValue" then
+        return "NewValue"
+    else
+        return CurrentValue
+    end
+end)
+
+print(Object:GetAttribute("AttributeName")) -- Output: "NewValue"
+```
+
+++++
+<br/>
+++++
+
+=== IncrementAttribute
+
+*Summary:* Increments an attribute on a given object.
+
+*Syntax:* `IncrementAttribute(Object: Instance, Attribute: string, Increment: (number | string)) -> ()`
+
+.*Parameters:*
+- `Object`: The object that has the attribute to be incremented.
+- `Attribute`: The attribute to be incremented.
+- `Increment`: The amount to increment the attribute by. This argument must be a number or a string that can be converted to a number.
+
+.*Retruns:*
+- `number`: The new value of the attribute after being incremented. If the attribute could not be incremented or if it could not be found on the object, `nil` is returned.
+
+.*Code Example:*
+```lua
+local Object = Instance.new("Part")
+Object:SetAttribute("Count", 0)
+
+print(Attributes.IncrementAttribute(Object, "Count", 1)) -- Output: 1
+print(Attributes.IncrementAttribute(Object, "Count", 1)) -- Output: 2
+```
+
+++++
+<br/>
+++++
+
+=== FindFirstAncestorWithAttribute
+
+*Summary:* This function searches for the first ancestor of a given object that has a specified attribute. If the optional `ValueCondition` function is provided, it will only return an ancestor if the attribute's value satisfies the condition provided by the function. If no ancestor with the attribute is found, the function returns `nil`.
+
+*Syntax:* `FindFirstAncestorWithAttribute(Object: Instance, Attribute: string, ValueCondition: ((any) -> boolean)?) -> (Instance?, any?)`
+
+.*Parameters:*
+- `Object`: The object whose ancestors will be searched for the specified attribute.
+- `Attribute`: The name of the attribute to search for.
+- `ValueCondition` (Optional): A function that takes in the attribute's value and returns a boolean indicating whether or not the value satisfies some condition. If no `ValueCondition` function is provided, the ancestor will be returned as long as it has the specified attribute.
+
+.*Retruns:*
+- `Instance`: The first found ancestor with the attribute. If no ancestor with the attribute is found, this return would be `nil`.
+- `any`: The value of the found ancestor's attribute or `nil` if no such ancestor was found.
+
+.*Code Example:*
+```lua
+local Object = script.Parent
+
+--| Find the first ancestor of the Object that has the "IsLaser" attribute
+local Ancestor, IsLaser = Attributes.FindFirstAncestorWithAttribute(Object, "IsLaser")
+
+--| Find the first ancestor of the Object that has the "IsLaser" attribute and has a value of true
+local Ancestor, IsLaser = Attributes.FindFirstAncestorWithAttribute(Object, "IsLaser", 
+    function(Value) 
+        return Value == true 
+    end)
+```
+
+++++
+<br/>
+++++
+
+=== FindFirstChildWithAttribute
+
+*Summary:* Searches for the first child of `Ancestor` with an attribute matching `Attribute` (or any attribute in the array of attributes `Attribute`) and, if specified, a value matching `ValueCondition`.
+
+*Syntax:* `FindFirstChildWithAttribute(Ancestor: Instance, Attribute: (string | {string}), ValueCondition: ((any) -> boolean)?) -> (Instance?, any?)`
+
+.*Parameters:*
+- `Ancestor`: The ancestor object to search for children in.
+- `Attribute`: A string or array of strings representing the attribute(s) to search for.
+- `ValueCondition` (Optional): A function that takes in an attribute value and returns a boolean indicating whether it matches the desired value. If not specified, any value of `Attribute` will be considered a match.
+
+.*Retruns:*
+- `Instance`: The first child of `Ancestor` with an attribute matching `Attribute` (and `ValueCondition` if specified). Could be `nil` if no such child found.
+- `any`: The value of the attribute found on the returned child. Could be `nil` if no such child found.
+
+.*Code Example:*
+```lua
+local Ancestor = game.Workspace
+
+--| Find the first child of Ancestor with an attribute "Health" and a value greater than 50:
+local Child, AttributeValue = Attributes.FindFirstChildWithAttribute(Ancestor, "Health", 
+	function(Value)
+		return Value > 50
+	end)
+
+--| Find the first child of Ancestor with either attribute "A" or "B":
+local Child, AttributeValue = Attributes.FindFirstChildWithAttribute(Ancestor, {"A", "B"})
+```
+
+++++
+<br/>
+++++
+
+=== FindFirstDescendantWithAttribute
+
+*Summary:* This function searches for the first descendant of a given ancestor instance that has the specified attribute and returns the descendant instance along with its attribute value. If a value condition function is provided, it will only return the descendant and attribute value if the condition is met. If the attribute is not found or the value condition is not met, the function returns `nil` for both the instance and attribute value.
+
+*Syntax:* `FindFirstDescendantWithAttribute(Ancestor: Instance, Attribute: (string | {string}), ValueCondition: ((any) -> boolean)?) -> (Instance?, any?)`
+
+.*Parameters:*
+- `Ancestor`: The ancestor object to search for its descendants.
+- `Attribute`: A string or array of strings representing the attribute(s) to search for.
+- `ValueCondition` (Optional): A function that takes in an attribute value and returns a boolean indicating whether it matches the desired value. If not specified, any value of `Attribute` will be considered a match.
+
+.*Retruns:*
+- `Instance`: The first descendant of `Ancestor` with an attribute matching `Attribute` (and `ValueCondition` if specified). Could be `nil` if no such descendant found.
+- `any`: The value of the attribute found on the returned descendant. Could be `nil` if no such child found.
+
+.*Code Example:*
+```lua
+local Descendant, Value = Attributes.FindFirstDescendantWithAttribute(game.Workspace, "Gravity")
+print(Descendant, Value)
+
+local Descendant, Value = Attributes.FindFirstDescendantWithAttribute(game.Workspace, "Gravity", 
+	function(Value) 
+		return Value > 5
+	end)
+print(Descendant, Value)
+```
+
+++++
+<br/>
+++++
+
+=== SetMultipleAttributes
+
+*Summary:* Sets the given attributes to the specified objects.
+
+*Syntax:* `SetMultipleAttributes(Objects: {Instance}, Attributes: {[string]: any}) -> ()`
+
+.*Parameters:*
+- `Objects`: An array of instances for which the attributes will be set.
+- `Attributes`: A table of attributes with their values.
+
+.*Retruns:*
+- `Void`: This function does not return anything.
+
+.*Code Example:*
+```lua
+local Object1 = Instance.new("Part")
+local Object2 = Instance.new("Part")
+
+Attributes.SetMultipleAttributes({Object1, Object2}, {Color = Color3.new(1, 0, 0)})
+
+print(Object1.Color) -- Output: 1, 0, 0
+print(Object2.Color) -- Output: 1, 0, 0
+```
+
+++++
+<br/>
+++++
+
+=== GetChildrenWithAttributes
+
+*Summary:* This function returns an array of instances (children of the `Ancestor`) that have all (if ShouldMatchAll is true) or at least one of the specified `Attributes`.
+
+*Syntax:* `GetChildrenWithAttributes(Ancestor: Instance, Attributes: {string}, ShouldMatchAll: boolean?) -> {Instance}`
+
+.*Parameters:*
+- `Ancestor`: An instance representing the ancestor object whose children you want to search.
+- `Attributes`: An array of attributes to search for.
+- `ShouldMatchAll` (Optional): A boolean that indicates whether the children should have all the provided attributes. If `false` or not provided, children with any of the provided attributes will be returned.
+
+.*Retruns:*
+- `table`: An array of instance objects that have all or some of the given attributes.
+
+.*Code Example:*
+```lua
+local Ancestor = game.Workspace.Ancestor
+
+--| Find all children objects of "Ancestor" that have the "A" attribute:
+local ChildrenWithA = Attributes.GetChildrenWithAttributes(Ancestor, {"A"})
+
+--| Find all children objects of "Ancestor" that have the "A" and "B" attributes:
+local ChildrenWithAAndB = Attributes.GetChildrenWithAttributes(Ancestor, {"A", "B"}, true)
+```
+
+++++
+<br/>
+++++
+
+=== GetDescendantsWithAttributes
+
+*Summary:* Gets all descendants of the `Ancestor` instance that have the given `Attributes` or one of them depending on the `ShouldMatchAll` boolean.
+
+*Syntax:* `GetDescendantsWithAttributes(Ancestor: Instance, Attributes: {string}, ShouldMatchAll: boolean?) -> {Instance}`
+
+.*Parameters:*
+- `Ancestor`: The ancestor instance to search in.
+- `Attributes`: An array of attribute names to search for.
+- `ShouldMatchAll` (Optional): A boolean value indicating whether all the given attributes should be matched or just one. Default value is `false`.
+
+.*Retruns:*
+- `table`: An array of instances that have the given attributes.
+
+.*Code Example:*
+```lua
+local Ancestor = game.Workspace
+local Descendants = Attributes.GetDescendantsWithAttributes(Ancestor, {"Health", "Damage"})
+print(#Descendants) -- Output: the number of descendants that have any of attributes: "Health" and "Damage".
+
+local Descendants = Attributes.GetDescendantsWithAttributes(Ancestor, {"Health", "Damage"}, true)
+print(#Descendants) -- Output: the number of descendants that have both attributes: "Health" and "Damage".
+
+local Descendants = Attributes.GetDescendantsWithAttributes(Ancestor, {"Health", "Damage"}, false)
+print(#Descendants) -- Output: the number of descendants that have either "Health" or "Damage" attributes.
+```
+
+++++
+<br/>
+++++
+
+=== WaitForChildWhithAttribute
+
+*Summary:* This function waits for a child of a given ancestor instance with a given attribute to exist. It returns the child instance when it is found.
+
+*Syntax:* `WaitForChildWhithAttribute(Ancestor: Instance, Attribute: string, TimeOut: number?) -> Instance`
+
+.*Parameters:*
+- `Ancestor`: The ancestor instance that the child will be searched under.
+- `Attributes`: The attribute that the child should have.
+- `TimeOut` (Optional): The maximum amount of time in seconds to wait for the child to appear. If not specified, the function will wait indefinitely.
+
+.*Retruns:*
+- `Instance`: The child instance with the given attribute.
+
+.*Code Example:*
+```lua
+local Ancestor = game.Workspace
+local Part = Attributes.WaitForChildWhithAttribute(Ancestor, "Part", 5)
+print(Part)   -- Output: the child part instance if found within 5 seconds, otherwise outputs nil.
+
+local Button = Attributes.WaitForChildWhithAttribute(Ancestor, "Button")
+print(Button) -- Output: the child button instance when it is found.
+```
+
+++++
+<br/>
+++++
+
+=== ClearAllAttributes
+
+*Summary:* Clears all attributes of an object, except for any attributes specified in the Excluded parameter.
+
+*Syntax:* `ClearAllAttributes(Object: Instance, Excluded: {string}?) -> ()`
+
+.*Parameters:*
+- `Object`: The object whose attributes will be cleared.
+- `Excluded` (Optional): An array of strings representing the attributes that should not be cleared.
+
+.*Retruns:*
+- `Void`: This function does not return anything.
+
+.*Code Example:*
+```lua
+local Object = Instance.new("Part")
+Object:SetAttribute("Name", "Part")
+Object:SetAttribute("Material", "Wood")
+
+Attributes.ClearAllAttributes(Object)
+--| All attributes have been cleared from the Object
+
+Attributes.ClearAllAttributes(Object, {"Name"})
+--| Only the "Material" attribute has been cleared from the Object
+```
