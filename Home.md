@@ -10,8 +10,7 @@
     <p>
         To get started with InstanceX, simply get the library from the
         <a title="Model Link" href="https://create.roblox.com/marketplace/asset/12071417194">
-        Roblox Creator Marketplace
-        </a> and check out the API reference in this Wiki.
+        Roblox Creator Marketplace</a> and check out the API reference in this Wiki.
     </p>
     <p>
         We hope you find InstanceX useful and we welcome any feedback, commits, or suggestions you may have.
