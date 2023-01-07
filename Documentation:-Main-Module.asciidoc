@@ -1,0 +1,648 @@
+:icons: font
+
+++++
+<div class="Header" align="center">
+    <h1>The Main Module</h1>
+</div>
+<div class="Description" align="center">
+    <p>
+        The Root Module, also known as the Main Module, houses generalized functions of the library.
+    </p>
+</div>
+<br/>
+++++
+
+== Module Variables:
+
+=== LowerCaseFunctionNames (boolean):
+
+*Default Value:* `false` +
+*Possible Values:* `true`, `false` +
+
+This variable allows you to change the naming style of the functions and sub-tables in the InstanceX library.
+
+By default, the functions are named in PascalCase style (e.g. "ChangeInstance"), but the `LowerCaseFunctionNames` variable does allow to change the naming style to lower case (e.g. "transformString"). +
+
+The new naming style will be applied to all functions in the InstanceX library and tables' name if there were any. +
+
+NOTE: Changing the `LowerCaseFunctionNames` variable will not affect the behavior of the functions. It will only change their names.
+
+++++
+<br/>
+++++
+
+=== IncludeSubLibrariesFunctions (boolean):
+
+*Default Value:* `true` +
+
+The IncludeSubLibrariesFunctions variable controls whether the functions from the sub-modules of the InstanceX library should be directly included in the main module. If set to true, the functions from the sub-modules will be accessible in the same way as any other function in the main module. +
+
+By default, the IncludeSubLibrariesFunctions variable is set to true, which means that the functions from the sub-modules are included directly in the main module. However, if you set the variable to false, the functions from the sub-modules will still be available in the main module, but they will be accessed as tables rather than functions (if they were already tables). +
+
+NOTE: Enabling or disabling the inclusion of the sub-module functions will not affect the behavior of the functions. It will only change the way they are accessed.
+
+++++
+<br/>
+++++
+
+=== SolveIncorrectIndexing (boolean):
+
+*Default Value:* `false` +
+
+The SolveIncorrectIndexing variable determines whether the InstanceX library should attempt to solve incorrect indexing when accessing functions/tables in the library. +
+
+By default, the SolveIncorrectIndexing variable is set to false, meaning that the library will not attempt to solve incorrect indexing when accessing functions or tables if any. +
+
+If set to true, the library will return functions that match the specified name by just lowering it. However, it should not be used for production environments. +
+
+++++
+<br/>
+<hr>
+++++
+
+== Module Functions:
+
+=== GetInstanceFromPath
+
+*Summary:* This function allows you to retrieve an instance from the Roblox hierarchy based on its path. This can be useful if you want to access an instance that is not directly accessible in your code.
+
+*Syntax:* `GetInstanceFromPath(Ancestor: (Instance | string)?, Path: string, PathSeparator: string?, FunctionTimeout: number?, WaitForCreation: boolean?, InstanceWaitTimeout: number?) -> (Instance?, string?)`
+
+.*Parameters:*
+- `Ancestor` (Optional): An instance or string representing the parent object to start the search from. If not provided, the search will start from the game service.
+- `Path`: A string representing the path to the instance you want to retrieve.
+- `PathSeparator` (Optional): A string that separates the different segments of the path. The default value is `"\\"` which is equivalent to a backslash.
+- `FunctionTimeout` (Optional): A number representing the maximum time (in seconds) to wait for the function to complete. If not provided, the function will not time out.
+- `WaitForCreation` (Optional): A boolean value indicates whether the function should wait for the instance to be created if it does not exist. This can be useful if you are trying to retrieve an instance that is created at runtime (e.g. by a player).
+- `InstanceWaitTimeout` (Optional): A number representing the maximum time (in seconds) to wait for the instance to be created if WaitForCreation is set to true. If not provided, the function will wait indefinitely.
+
+.*Retruns:*
+- `Instance`: The wanted instance if it has been found, or `nil` otherwise.
+- `string`: A string containing an error message if the function was unable to find the requested instance, or `nil` if the function was successful in finding the instance.
+
+.*Code Example:*
+```lua
+--| Retrieve an instance from the "Workspace" service:
+local Instance, Error = InstanceX.GetInstanceFromPath("Workspace", "Part1\\Part2\\Part3")
+if not Instance then
+    print(Error)
+else
+    print(Instance)
+end
+
+--| Retrieve an instance from the "ReplicatedStorage" service, waiting up to 5 seconds for the function to complete, and waiting for any instance that is not created yet:
+local Instance, Error = InstanceX.GetInstanceFromPath(game.ReplicatedStorage, "Part1\\Part2\\Part3", nil, 5, true)
+if not Instance then
+    print(Error)
+else
+    print(Instance)
+end
+
+--| Retrieve an instance from the "Workspace.Model" Instance, using "." as the path separator:
+local Instance, Error = InstanceX.GetInstanceFromPath(workspace.Model, "Part1.Part2.Part3", ".")
+if not Instance then
+    print(Error)
+else
+    print(Instance)
+end
+
+--| Retrieve an instance from the "Lighting" service, using "/" as the path separator and waiting up to 10 seconds for the function to complete
+local Instance, Error = InstanceX.GetInstanceFromPath(nil, "Lighting:Part1:Part2:Part3", ":", 10)
+if not Instance then
+    print(Error)
+else
+    print(Instance)
+end
+
+--| Retrieve the "Stats" instance from the player "Player_1" instance in the "Players" service, using "." as the path separator and waiting up to 10 seconds for the function to complete:
+local Stats, Error = InstanceX.GetInstanceFromPath(nil, "game.Players.Player_1.Stats", ".", 10)
+if not Stats then
+    print(Error)
+else
+    print(Stats)
+end
+```
+
+++++
+<br/>
+++++
+
+=== GetInstancePathString
+
+*Summary:* Gets the path string of an instance.
+
+*Syntax:* `GetInstancePathString(Object: Instance, PathSeparator: string?, ReturnArray: boolean?) -> (string | {string})`
+
+.*Parameters:*
+- `Object`: The Instance to get the path of.
+- `PathSeparator` (Optional): The separator character(s) for the output string.
+- ReturnArray: A boolean value that indicates whether to return the instance path as an array or not. Default value is `false`.
+
+.*Retruns:*
+- (`string` | `table`): The string path of the instance if ReturnArray is `false`, or an array of strings representing the path segments if ReturnArray is `true`.
+
+.*Code Example:*
+```lua
+--| An example instance:
+local Pad = workspace.Model.Pad
+
+--| Get the path of an instance as a string:
+local Path = InstanceX.GetInstancePathString(Pad)
+print(Path)  -- Expected Output: "Workspace\Model\Pad"
+
+--| Get the path of an instance as a table of strings:
+local PathTable = InstanceX.GetInstancePathString(Pad, nil, true)
+print(PathTable)  -- Expected Output: {"Workspace", "Model", "Pad"}
+
+--| Get the path of an instance as a string, using "/" as the path separator:
+local Path = InstanceX.GetInstancePathString(Pad, ".")
+print(Path)  -- Expected Output: "Workspace.Model.Pad"
+
+--| Get the path of an instance as a table of strings, using "/" as the path separator (The separator would be ignored):
+local PathTable = InstanceX.GetInstancePathString(Pad, "/", true)
+print(PathTable)  -- Expected Output: {"Workspace", "Model", "Pad"}
+```
+
+++++
+<br/>
+++++
+
+=== GetChildrenWhichAre
+
+*Summary:* Gets the children of an ancestor instance that are of a specific class using the `IsA` instance method.
+
+*Syntax:* `GetChildrenWhichAre(Ancestor: Instance, ClassName: string) -> {Instance}`
+
+.*Parameters:*
+- `Ancestor`: The instance whose children to get.
+- `ClassName`: The class name string to filter the children by.
+
+.*Retruns:*
+- `table`: An array containing the children of the target instance that are of the specified class.
+
+.*Code Example:*
+```lua
+--| An example ancestor:
+local Ancestor = workspace.SomeParts
+
+--| Get the children of an instance that are of the "BasePart" class:
+local Parts = InstanceX.GetChildrenWhichAre(Ancestor, "BasePart")
+for _, Part in ipairs(Parts) do
+    print(Part)
+end
+
+--| Get the children of an instance that are of the "Model" class:
+local Models = InstanceX.GetChildrenWhichAre(Ancestor, "Model")
+for _, Model in ipairs(Models) do
+    print(Model)
+end
+```
+
+++++
+<br/>
+++++
+
+=== GetChildrenOfClass
+
+*Summary:* Gets the children of an ancestor instance that are of a specific class using the `ClassName` instance property.
+
+*Syntax:* `GetChildrenOfClass(Ancestor: Instance, ClassName: string) -> {Instance}`
+
+.*Parameters:*
+- `Ancestor`: The instance whose children to get.
+- `ClassName`: The class name string to filter the children by.
+
+.*Retruns:*
+- `table`: An array containing the children of the target instance that are of the specified class.
+
+.*Code Example:*
+```lua
+--| An example ancestor:
+local Guis = game:GetService("StarterGui")
+
+--| Get the children of an instance that are of the "ScreenGui" class:
+local Objects = InstanceX.GetChildrenOfClass(Guis, "ScreenGui")
+for _, Object in ipairs(Objects) do
+    print(Object)
+end
+do
+    print(Object)
+--| Get the children of an instance that are of the "Frame" class:
+local Objects = InstanceX.GetChildrenOfClass(Guis, "Frame")
+for _, Object in ipairs(Objects) 
+end
+```
+
+++++
+<br/>
+++++
+
+=== GetDescendantsWhichAre
+
+*Summary:* Gets the descendants of an ancestor instance that are of a specific class using the `IsA` instance method.
+
+*Syntax:* `GetDescendantsWhichAre(Ancestor: Instance, ClassName: string) -> {any}`
+
+.*Parameters:*
+- `Ancestor`: The instance whose descendants to get.
+- `ClassName`: The class name string to filter the descendants by.
+
+.*Retruns:*
+- `table`: An array containing the descendants of the target instance that are of the specified class.
+
+*Code Example:*
+```lua
+--| An example ancestor:
+local Ancestor = game:GetService("ReplicatedStorage").Folder
+
+--| Get the descendants of an instance that are of the "Part" class
+local Parts = InstanceX.GetDescendantsWhichAre(Ancestor, "Part")
+for _, Part in ipairs(Parts) do
+    print(Part)
+end
+
+--| Get the descendants of an instance that are of the "Model" class
+local Models = InstanceX.GetDescendantsWhichAre(Ancestor, "Model")
+for _, Model in ipairs(Models) do
+    print(Model)
+end
+```
+
+++++
+<br/>
+++++
+
+=== GetDescendantsOfClass
+
+*Summary:* Gets the descendants of an ancestor instance that are of a specific class using the `ClassName` instance property.
+
+*Syntax:* `GetDescendantsOfClass(Ancestor: Instance, ClassName: string) -> {any}`
+
+.*Parameters:*
+- `Ancestor`: The instance whose descendants to get.
+- `ClassName`: The class name string to filter the descendants by.
+
+.*Retruns:*
+- `table`: An array containing the descendants of the target instance that are of the specified class.
+
+.*Code Example:*
+```lua
+--| An example ancestor:
+local Ancestor = game:GetService("ServerStorage")
+
+--| Get the descendants of an instance that have a ClassName of "Model"
+local Models = InstanceX.GetDescendantsOfClass(Ancestor, "Model")
+for _, Model in ipairs(Models) do
+    print(Model)
+end
+
+--| Get the descendants of an instance that have a ClassName of "Script"
+local Scripts = InstanceX.GetDescendantsOfClass(Ancestor, "Script")
+for _, Script in ipairs(Scripts) do
+    print(Script)
+end
+```
+
+++++
+<br/>
+++++
+
+=== GetSiblings
+
+*Summary:* Gets the siblings of an instance.
+
+*Syntax:* `GetSiblings(Object: Instance) -> {Instance}`
+
+.*Parameters:*
+- `Object`: The instance whose siblings to get.
+
+.*Retruns:*
+- `table`: An array containing the siblings of the given instance `Object`.
+
+.*Code Example:*
+```lua
+--| An example ancestor:
+local Object = workspace.Folder
+
+--| Get the siblings of an instance
+local Siblings = InstanceX.GetSiblings(Object)
+for _, Sibling in ipairs(Siblings) do
+    print(Sibling)
+end
+```
+
+++++
+<br/>
+++++
+
+=== GetSiblingsWhichAre
+
+*Summary:* Used to get the siblings of an instance that are of a specific class by using `IsA` instance method.
+
+*Syntax:* `GetSiblingsWhichAre(Object: Instance, ClassName: string) -> {Instance}`
+
+.*Parameters:*
+- `Object`: The instance whose siblings to get.
+- `ClassName`: The class name string to filter the siblings by.
+
+.*Retruns:*
+- `table`: An array containing the siblings of the given instance `Object` of the specified class.
+
+.*Code Example:*
+```lua
+--| An example ancestor:
+local Object = workspace.Folder
+
+--| Get the siblings of an instance that are of the "Part" class
+local SiblingParts = InstanceX.GetSiblingsWhichAre(Object, "Part")
+for _, Part in ipairs(SiblingParts) do
+    print(Part)
+end
+
+--| Get the siblings of an instance that are of the "Model" class
+local SiblingModels = InstanceX.GetSiblingsWhichAre(Object, "Model")
+for _, Model in ipairs(SiblingModels) do
+    print(Model)
+end
+```
+
+++++
+<br/>
+++++
+
+=== GetSiblingsOfClass
+
+*Summary:* Used to get the siblings of an instance that are of a specific class by using `ClassName` instance property.
+
+*Syntax:* `GetSiblingsOfClass(Object: Instance, ClassName: string) -> {Instance}`
+
+.*Parameters:*
+- `Object`: The instance whose siblings to get.
+- `ClassName`: The class name string to filter the siblings by.
+
+.*Retruns:*
+- `table`: An array containing the siblings of the given instance `Object` of the specified class.
+
+.*Code Example:*
+```lua
+--| An example ancestor:
+local Object = workspace.Folder
+
+--| Get the siblings of an instance that are of the "Part" class
+local Parts = InstanceX.GetSiblingsWhichAre(Object, "Part")
+for _, Part in ipairs(Parts) do
+    print(Part)
+end
+
+--| Get the siblings of an instance that are of the "Script" class
+local Scripts = InstanceX.GetSiblingsWhichAre(Object, "Script")
+for _, Script in ipairs(Scripts) do
+    print(Script)
+end
+```
+
+++++
+<br/>
+++++
+
+=== ParentAllChildren
+
+*Summary:* Used to get the siblings of an instance that are of a specific class by using `ClassName` instance property.
+
+*Syntax:* `ParentAllChildren(Ancestor: Instance, NewParent: Instance) -> ()`
+
+.*Parameters:*
+- `Ancestor`: The ancestor of the children.
+- `NewParent`: The desired new parent (Instance) of the children. Default is `nil`.
+
+.*Retruns:*
+- `Void`: No returns.
+
+.*Code Example:*
+```lua
+--| An example ancestor:
+local PartsFolder = workspace.Parts
+local PartsCache = game:GetService("ReplicatedStorage").Cache
+
+--| Set the parent of all children of the PartsFolder to a new parent Cache:
+InstanceX.ParentAllChildren(PartsFolder, PartsCache)
+
+--| Set the parent of all children of the Cache to nil:
+InstanceX.ParentAllChildren(PartsCache)
+```
+
+++++
+<br/>
+++++
+
+=== GetChildrenMatchingFilter
+
+*Summary:* An advanced function that is used to retrieve all children of an instance that match a specified filter.
+
+*Syntax:* `GetChildrenMatchingFilter(Ancestor: Instance, Filter: {[string]: any}) -> {Instance}`
+
+.*Parameters:*
+- `Ancestor`: The ancestor of the children.
+- `Filter`: The filtering table that specify different criteria that the children must meet in order to be included in the returned array. These keys are:
+    * `Properties`: A table of key-value pairs that represent property names and their desired values. If this key is included in the filter, only children that have properties that match the specified values will be included in the returned array.
+
+    * `NameMatching`: A string or table that specifies a pattern that the children's names must match in order to be included in the returned array. If a string is provided, it is treated as a pattern to be used with the string.match function. If a table is provided, it must contain:
+    ** `Pattern`: The key which specifies the pattern to match.
+    ** `Init`: An optional key which specifies the starting index for the name matching function.
+
+    * `IsA`: A string that specifies a class name. If this key is included in the filter, only children that are instances of the specified class will be included in the returned array.
+
+    * `IsAncestorOf`: An instance. If this key is included in the filter, only children that are ancestors of the specified instance will be included in the returned array.
+
+.*Retruns:*
+- `table`: An array of the filtered and found instances of the given ancestor.
+
+.*Code Example:*
+```lua
+--| An example ancestor:
+local Objects = workspace.Objects
+
+--| Get all children of the `Objects` folder that are instances of the "GuiObject" class and have a "Transparency" property with a value of "0.8"
+local MatchingChildren = InstanceX.GetChildrenMatchingFilter(Objects, {
+    Properties = {
+        Transparency = 0.8
+    },
+    IsA = "GuiObject"
+})
+
+--| Get all children of the `Objects` folder whose name starts with 'Obj' from the string index '3'.
+local MatchingChildren = InstanceX.GetChildrenMatchingFilter(Objects, {
+    NameMatching = {
+        Pattern = "Obj",
+        Init = 3
+    }
+})
+```
+
+++++
+<br/>
+++++
+
+=== GetDescendantsMatchingFilter
+
+*Summary:* An advanced function that is used to retrieve all descendants of an instance that match a specified filter.
+
+*Syntax:* `GetDescendantsMatchingFilter(Ancestor: Instance, Filter: {[string]: any}) -> {Instance}`
+
+.*Parameters:*
+- `Ancestor`: The ancestor of the descendants.
+- `Filter`: The filtering table that specify different criteria that the children must meet in order to be included in the returned array. These keys are:
+    * `Properties`: A table of key-value pairs, where each key is the name of a property and each value is the desired value of that property. Only descendants with properties that match the values in this table will be returned.
+
+    * `NameMatching`: A string or table that specifies a pattern that the children's names must match in order to be included in the returned array. If a string is provided, it is treated as a pattern to be used with the string.match function. If a table is provided, it must contain:
+    ** `Pattern`: The key which specifies the pattern to match.
+    ** `Init`: An optional key which specifies the starting index for the name matching function.
+
+    * `IsA`: A string that specifies a class name. If this key is included in the filter, only children that are instances of the specified class will be included in the returned array.
+
+    * `IsAncestorOf`: An instance. If this key is included in the filter, only children that are ancestors of the specified instance will be included in the returned array.
+
+    * `IsDescendantOf`: an instance that the child must be a descendant of in order to be included in the returned table.
+
+.*Retruns:*
+- `table`: An array of the filtered and found instances of the given ancestor.
+
+.*Code Example:*
+```lua
+--| An example ancestor:
+local Ancestor = workspace.AFolder
+
+--| Get all descendants of 'Ancestor' that have a 'Visible' property set to true, 'BrickColor' property set to 'Really red'. Also, a descendant of a sub-folder 'BFolder'.
+local descendants = InstanceX.GetDescendantsMatchingFilter(Ancestor, {
+    Properties = {
+        Visible = true
+        BrickColor = BrickColor.new("Really red")
+    }
+    IsA = "Part"
+    IsDescendantOf = Ancestor.BFolder
+})
+
+--| Get all descendants of 'Ancestor' whose name starts with "Button"
+local descendants = InstanceX.GetDescendantsMatchingFilter(Ancestor, {
+    NameMatching = "^Button"
+})
+
+--| Get all descendants of 'Ancestor' that are ancestors of the object 'CFolder' (which in this case 'BFolder')
+local descendants = InstanceX.GetDescendantsMatchingFilter(Ancestor, {
+    IsAncestorOf = Ancestor.BFolder.CFolder
+})
+```
+
+++++
+<br/>
+++++
+
+=== GetDuplicateChildren
+
+*Summary:* Returns a table of instances that are children of the specified ancestor and are duplicates of other instances in the ancestor's children. The table includes all instances that are the same, meaning if a child is duplicated multiple times, it will be returned with all of its duplicates. +
+
+The criteria of this function is based on the instance name and class name properties.
+
+*Syntax:* `GetDuplicateChildren(Ancestor: Instance) -> {Instance}`
+
+.*Parameters:*
+- `Ancestor`: The ancestor of the children.
+
+.*Retruns:*
+- `table`: An array of the any found duplicates.
+
+.*Code Example:*
+```lua
+--| An example ancestor:
+local Ancestor = workspace.ObjectsFolder
+
+local DuplicateChildren = InstanceX.GetDuplicateChildren(Ancestor)
+print(#DuplicateChildren, " duplicate children found.")
+```
+
+++++
+<br/>
+++++
+
+=== GetAncestors
+
+*Summary:* Returns a list of all ancestors (parent, grandparent, etc.) of a given object. It accepts an object of type `Instance` as its first argument, and an optional boolean value as its second argument.
+
+*Syntax:* `GetAncestors(Object: Instance, OrderReversed: boolean?) -> {Instance}`
+
+.*Parameters:*
+- `Object`: The instance for which to retrieve the ancestors.
+- `OrderReversed` (Optional): If `true`, the function will return the ancestors in reverse order, with the top level ancestor (e.g., game) being first. If false or not provided, the function will return the ancestors in the order they are encountered, starting with the immediate parent.
+
+.*Retruns:*
+- `table`: An array of ancestors of the given `Object`.
+
+.*Code Example:*
+```lua
+local Object = script.Parent
+local Ancestors = InstanceX.GetAncestors(Object, true)
+
+for _, Ancestor in ipairs(Ancestors) do
+	print(Ancestor.Name)
+end
+
+--| This code would print the names of all the ancestors of Object, starting with the top level ancestor (e.g., game) and continuing down the hierarchy.
+```
+
+++++
+<br/>
+++++
+
+=== GetAncestorsMatchingFilter
+
+*Summary:* This function returns an array of ancestors of a given `Object` that match a specified filter. The ancestors are returned in the order they appear in the object's ancestor chain, from nearest ancestor to farthest ancestor. If the OrderReversed parameter is set to true, the order of the ancestors in the returned array will be reversed, with the farthest ancestor appearing first.
+
+*Syntax:* `GetAncestorsMatchingFilter(Object: Instance, Filter: {[string]: any}, OrderReversed: boolean?) -> {Instance}`
+
+.*Parameters:*
+- `Object`: The instance for which to retrieve the ancestors.
+- `Filter`: A table that specifies the criteria to use when filtering the ancestors. This table can contain any combination of the following fields:
+    * `Properties`: A table that lists the property values that the ancestors must have in order to be considered a match. The keys of this table should be property names, and the values should be the corresponding property values that the ancestors must have.
+    * `NameMatching`: A string or table that specifies the name pattern that the ancestors must match in order to be considered a match. If this field is a string, it should be a pattern string to be used with the string.match function. If this field is a table, it should have the following fields:
+        ** `Pattern`: A pattern string to be used with the string.match function.
+        ** `Init`: The starting index at which the string.match function should start searching for the pattern.
+    * `IsA`: A string specifying the class that the ancestors must be an instance of in order to be considered a match.
+    * `IsAncestorOf`: An instance that the ancestors must be an ancestor of in order to be considered a match.
+    * `IsDescendantOf`: An instance that the ancestors must be a descendant of in order to be considered a match.
+- `OrderReversed`: If `true`, the function will return the ancestors in reverse order, with the top level ancestor (e.g., game) being first. If `false` or not provided, the function will return the ancestors in the order they are encountered, starting with the immediate parent.
+
+.*Retruns:*
+- `table`: An array of instances that are ancestors of the object and match the specified filter.
+
+.*Code Example:*
+```lua
+local Object = script.Parent
+local FilteredAncestors = InstanceX.GetAncestorsMatchingFilter(Object, 
+{Properties = {NameMatching = "Ancestor"}})
+
+print(#FilteredAncestors)
+```
+
+++++
+<br/>
+++++
+
+=== InstanceHasProperty
+
+*Summary:* This function determines if an instance has a property or not.
+
+*Syntax:* `InstanceHasProperty(Object: Instance, Property: string) -> boolean`
+
+.*Parameters:*
+- `Object`: The instance whose property you want to check.
+- `Property`: The name of the property you want to check. 
+
+.*Retruns:*
+- `boolean`: A boolean value indicating whether or not the instance has the specified property.
+
+.*Code Example:*
+```lua
+local Part = game.Workspace.Part
+local HasMaterial = InstanceX.InstanceHasProperty(Part, "Material")
+print(HasMaterial) -- Output: true
+```
