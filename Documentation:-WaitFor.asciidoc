@@ -168,3 +168,45 @@ false {
      }
 ]]
 ```
+
+++++
+<br/>
+++++
+
+=== WaitForTweens
+
+*Summary:* Yields the current thread and waits for the given tween(s) to be completed.
+
+*Syntax:* `WaitForTweens(...: Tween) -> ()`
+
+.*Parameters:*
+- `...`: The tween(s) tuple to wait for.
+
+.*Retruns:*
+- `Void`: This function does not return anything. +
+
+.*Code Example:*
+```lua
+local TweenService = game:GetService("TweenService")
+local Object_1 = Instance.new("NumberValue")
+local Object_2 = Instance.new("NumberValue")
+
+local Tween_1 = TweenService:Create(Object_1, TweenInfo.new(10), {Value = 100})
+local Tween_2 = TweenService:Create(Object_2, TweenInfo.new(5), {Value = 100})
+local Init = os.clock()
+
+Tween_1:Play()
+Tween_2:Play()
+Wait.WaitForTweens(Tween_1, Tween_2)
+print("Around:", string.format("%0.2f", (os.clock() - Init)))  -- Output: a string number around 10 (Second tween has been completed while the first one was still playing)
+
+
+local Tween_1 = TweenService:Create(Object_1, TweenInfo.new(10), {Value = 0})
+local Tween_2 = TweenService:Create(Object_2, TweenInfo.new(5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 10), {Value = 0})
+local Init = os.clock()
+
+Tween_1:Play()
+Tween_2:Play()
+Wait.WaitForTweens(Tween_1, Tween_2)
+print(string.format("%0.2f", (os.clock() - Init)))  -- Output: a string number around 15 (Second tween has a delay of 10 seconds before beginning)
+```
