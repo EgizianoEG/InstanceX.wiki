@@ -100,7 +100,9 @@ print(Attributes.IncrementAttribute(Object, "Count", 1)) -- Output: 2
 .*Parameters:*
 - `Object`: The object that has the attribute to be tweened.
 - `Attribute`: The attribute to be tweened.
-- `GoalValue`: The tween's goal value.
+- `GoalValue`: This parameter could be:
+   * `function`: If it was a function, this function should return a value based on the current attribute which will be received as the first parameter of it.
+   * `any`: Any value that is both tweenable and could be an attribute value.
 - `TweenInformation` (Optional): The tween's TweenInfo parameter. Default is `TweenInfo.new()`.
 
 .*Retruns:*
@@ -109,14 +111,27 @@ print(Attributes.IncrementAttribute(Object, "Count", 1)) -- Output: 2
 .*Code Example:*
 ```lua
 workspace:SetAttribute("Number_Attribute", 0)
-local Tween = AttributeTween(workspace, "Number_Attribute", 1000)
+local Tween = InstanceX.AttributeTween(workspace, "Number_Attribute", 1000)
 Tween:Play()
 
 workspace:SetAttribute("UDim2_Attribute", UDim2.new(0, 0, 0, 0))
-local Info = TweenInfo.new(10)
-local Tween = AttributeTween(workspace, "UDim2_Attribute", UDim2.new(0, 1280, 0, 100), Info)
+local TInfo = TweenInfo.new(10)
+local Tween = InstanceX.AttributeTween(workspace, "UDim2_Attribute", UDim2.new(0, 1280, 0, 100), TInfo)
+Tween:Play()
+
+workspace:SetAttribute("Vector3_Attribute", Vector3.new(20, 20, 10))
+local TInfo = TweenInfo.new(15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 0, true)
+local Tween = InstanceX.AttributeTween(workspace, "Vector3_Attribute", function(CurrentValue: Vector3)
+	if CurrentValue == Vector3.new(20, 20, 20) then
+		return Vector3.new(0, 0, 0)  -- will not be used as the tween goal.
+	else
+		return (CurrentValue + Vector3.new(2000, 2000, 2000))
+	end
+end, TInfo)
 Tween:Play()
 ```
+
+NOTE: This function will automatically stop tweening the attribute after the First completion of the created tween.
 
 ++++
 <br/>
