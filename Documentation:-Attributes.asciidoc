@@ -234,11 +234,11 @@ print(Descendant, Value)
 <br/>
 ++++
 
-=== SetMultipleAttributes
+=== MultiSetAttributes
 
 *Summary:* Sets the given attributes to the specified objects.
 
-*Syntax:* `SetMultipleAttributes(Objects: {Instance}, Attributes: {[string]: any}) -> ()`
+*Syntax:* `MultiSetAttributes(Objects: {Instance}, Attributes: {[string]: any}) -> ()`
 
 .*Parameters:*
 - `Objects`: An array of instances for which the attributes will be set.
@@ -252,10 +252,10 @@ print(Descendant, Value)
 local Object1 = Instance.new("Part")
 local Object2 = Instance.new("Part")
 
-Attributes.SetMultipleAttributes({Object1, Object2}, {Color = Color3.new(1, 0, 0)})
+Attributes.MultiSetAttributes({Object1, Object2}, {Color = Color3.new(1, 0, 0)})
 
-print(Object1.Color) -- Output: 1, 0, 0
-print(Object2.Color) -- Output: 1, 0, 0
+print(Object1:GetAttribute("Color")) -- Output: 1, 0, 0
+print(Object2:GetAttribute("Color")) -- Output: 1, 0, 0
 ```
 
 ++++
