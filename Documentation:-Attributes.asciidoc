@@ -101,7 +101,7 @@ print(Attributes.IncrementAttribute(Object, "Count", 1)) -- Output: 2
 - `Object`: The object that has the attribute to be tweened.
 - `Attribute`: The attribute to be tweened.
 - `GoalValue`: This parameter could be:
-   * `function`: If it was a function, this function should return a value based on the current attribute which will be received as the first parameter of it.
+   * `function`: If it was a function, this function should return a value based on the current attribute's value which will be received as the first parameter of it.
    * `any`: Any value that is both tweenable and could be an attribute value.
 - `TweenInformation` (Optional): The tween's TweenInfo parameter. Default is `TweenInfo.new()`.
 
